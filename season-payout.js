@@ -28,7 +28,7 @@ async function main() {
     console.error("FIREBASE_SERVICE_ACCOUNT is not set");
     process.exit(1);
   }
-  const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT.replace(/"(?:[^"\\]|\\.)*"/g, (m) => m.replace(/\r?\n/g, "\\n")));
   admin.initializeApp({ credential: admin.credential.cert(key) });
   const db = admin.firestore();
 
