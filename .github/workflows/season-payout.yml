@@ -1,0 +1,27 @@
+# .github/workflows/season-payout.yml
+# Runs the season payout every 3 hours (at minute 17, off the busy top of the hour)
+# and can also be run by hand from the Actions tab (Run workflow).
+name: Season payout
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+jobs:
+  payout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install firebase-admin
+        run: npm install --no-save firebase-admin
+
+      - name: Pay ended seasons
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node season-payout.js
