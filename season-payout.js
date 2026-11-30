@@ -67,7 +67,7 @@ async function main() {
     console.error("FIREBASE_SERVICE_ACCOUNT is not set");
     process.exit(1);
   }
-  const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT.replace(/"(?:[^"\\]|\\.)*"/g, (m) => m.replace(/\r?\n/g, "\\n")));
   admin.initializeApp({ credential: admin.credential.cert(key) });
   const db = admin.firestore();
 
@@ -91,6 +91,7 @@ async function main() {
   meta = await metaRef.get();
   const lastPaid = Number.isInteger(meta.data().last_paid) ? meta.data().last_paid : 0;
   const lastReset = Number.isInteger(meta.data().last_reset) ? meta.data().last_reset : 0;
+
   // Pay every ended, unpaid season, oldest first. Safe to re-run:
   // reward docs are created once (id = uid_season); existing docs are never touched.
   // FIX: a season is ended once its 30 league days are over (start of its rest day), not when the next season starts.
@@ -180,7 +181,7 @@ async function main() {
   for (let s = lastReset + 1; s <= ended; s++) {
     if (resetDone[s]) continue;
     if (paidUpTo < s) break;   // FIX: never reset before that season is paid
-  const resetDeadline = seasonEnd(anchor, s) + REST_SECS;
+    const resetDeadline = seasonEnd(anchor, s) + REST_SECS;
     if (now >= resetDeadline && !lateSeasons[s]) {
       console.log("season " + s + " reset skipped: rest window passed, new-season BP would be wiped");
       await metaRef.set({ last_reset: s }, { merge: true });
