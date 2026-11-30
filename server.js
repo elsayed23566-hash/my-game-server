@@ -27,3 +27,5 @@ app.get('/api/players', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });
+
+require("./season-job").startSeasonJob();
